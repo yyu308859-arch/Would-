@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Period</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    color: #f5f5f7;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .hero-status {
+    text-align: center;
+    padding: 10px 6px 6px;
+  }
+  .status-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    color: #d6a4ab;
+    background: rgba(214, 164, 171, 0.12);
+    border: 1px solid rgba(214, 164, 171, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .countdown-num {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    color: #f5f5f7;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+  .countdown-sub {
+    font-size: 12px;
+    color: #98989f;
+    margin-top: 6px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-label { font-size: 10px; color: #7c7c82; letter-spacing: 1px; margin-bottom: 4px; }
+  .stat-val { font-family: Georgia, serif; font-size: 16px; color: #f5f5f7; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .readonly-tip {
+    font-size: 12px;
+    color: #98989f;
+    text-align: center;
+    padding: 8px 4px;
+    line-height: 1.5;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-grid > div {
+    min-width: 0;
+  }
+  .field-label {
+    font-size: 10.5px;
+    color: #8e8e93;
+    margin-bottom: 5px;
+    display: block;
+  }
+  .inp {
+    width: 100%;
+    max-width: 100%;
+    height: 42px;
+    display: block;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 0 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 42px;
+    outline: none;
+    color-scheme: dark;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 12px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .item-title { font-size: 13px; color: #f2f2f5; }
+  .item-meta { font-size: 10.5px; color: #8e8e93; margin-top: 2px; }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 12px 0; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已更新</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="top-left">
+        <button type="button" class="back-btn" onclick="goPage('life.html')">‹</button>
+        <div>
+          <div class="brand-eyebrow">CYCLE & CARE</div>
+          <div class="brand-title">生理週期</div>
+        </div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 生理期預測卡片 -->
+    <div class="card">
+      <div class="hero-status">
+        <div class="status-tag" id="statusTag">尚未紀錄</div>
+        <div class="countdown-num" id="countdownNum">--</div>
+        <div class="countdown-sub" id="countdownSub">填寫下方開始日期，就會自動推算下次時間</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">上次開始</div>
+          <div class="stat-val" id="lastStartVal">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">預計下次</div>
+          <div class="stat-val" id="nextStartVal">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 魚魚可編輯 / 維維唯讀 -->
+    <div class="card" id="editCard">
+      <div class="section-head">
+        <span class="section-title">PERIOD · 記錄生理期</span>
+        <span class="section-sub">同步給維維</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="startDateInp">開始日期</label>
+          <input type="date" id="startDateInp" class="inp">
+        </div>
+        <div>
+          <label class="field-label" for="endDateInp">結束日期（可選）</label>
+          <input type="date" id="endDateInp" class="inp">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="cycleLenInp">平均週期（天）</label>
+          <input type="number" id="cycleLenInp" class="inp" value="28" min="20" max="45" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field-label" for="noteInp">備註</label>
+          <input type="text" id="noteInp" class="inp" placeholder="例如：有點悶痛">
+        </div>
+      </div>
+      <button type="button" class="submit-btn" onclick="addRecord()">儲存生理期紀錄</button>
+    </div>
+
+    <div class="card" id="readonlyCard" style="display:none;">
+      <div class="readonly-tip">目前為維維唯讀模式 · 僅魚魚可新增或修改紀錄</div>
+    </div>
+
+    <!-- 歷史紀錄 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">HISTORY · 歷史紀錄</span>
+        <span class="section-sub" id="recordCount">0 筆</span>
+      </div>
+      <div class="list" id="recordList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item active" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var isYuyu = (myName === "魚魚");
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/life_period";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+    if (!isYuyu) {
+      document.getElementById("editCard").style.display = "none";
+      document.getElementById("readonlyCard").style.display = "block";
+    }
+
+    var todayStr = getTodayStr();
+    document.getElementById("startDateInp").value = todayStr;
+
+    var data = { cycleLen: 28, records: [] };
+
+    function getTodayStr() {
+      var d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function parseLocalDate(str) {
+      var p = String(str || "").split("-");
+      if (p.length !== 3) return null;
+      return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    }
+
+    function formatShort(d) {
+      if (!d) return "--";
+      return (d.getMonth() + 1) + "/" + d.getDate();
+    }
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    function renderAll() {
+      var records = (data.records || []).slice().sort(function(a, b) {
+        return (b.start || "").localeCompare(a.start || "");
+      });
+      var cycleLen = parseInt(data.cycleLen, 10) || 28;
+      document.getElementById("cycleLenInp").value = cycleLen;
+      document.getElementById("recordCount").innerText = records.length + " 筆";
+
+      if (records.length > 0) {
+        var latest = records[0];
+        var lastD = parseLocalDate(latest.start);
+        var nextD = new Date(lastD.getTime() + cycleLen * 86400000);
+        var now = parseLocalDate(getTodayStr());
+        var diffDays = Math.round((nextD - now) / 86400000);
+
+        document.getElementById("lastStartVal").innerText = formatShort(lastD);
+        document.getElementById("nextStartVal").innerText = formatShort(nextD);
+
+        if (diffDays > 0) {
+          document.getElementById("statusTag").innerText = "預計倒數";
+          document.getElementById("countdownNum").innerText = diffDays + " 天";
+          document.getElementById("countdownSub").innerText = "預計 " + formatShort(nextD) + " 左右報到，記得多休息";
+        } else if (diffDays === 0) {
+          document.getElementById("statusTag").innerText = "就是今天";
+          document.getElementById("countdownNum").innerText = "D-DAY";
+          document.getElementById("countdownSub").innerText = "今天預計生理期開始，多喝溫水唷";
+        } else {
+          document.getElementById("statusTag").innerText = "已延遲";
+          document.getElementById("countdownNum").innerText = "+" + Math.abs(diffDays) + " 天";
+          document.getElementById("countdownSub").innerText = "比預計時間晚了 " + Math.abs(diffDays) + " 天";
+        }
+      } else {
+        document.getElementById("statusTag").innerText = "尚未紀錄";
+        document.getElementById("countdownNum").innerText = "--";
+        document.getElementById("countdownSub").innerText = "填寫下方開始日期，就會自動推算下次時間";
+        document.getElementById("lastStartVal").innerText = "--";
+        document.getElementById("nextStartVal").innerText = "--";
+      }
+
+      document.getElementById("recordList").innerHTML = records.length ? records.map(function(r) {
+        var range = r.start + (r.end ? " ～ " + r.end : "（尚未填結束）");
+        var meta = r.note ? r.note : "紀錄於 " + (r.by || "魚魚");
+        var delBtn = isYuyu ? '<button type="button" class="del-btn" onclick="deleteRecord(\'' + r.id + '\')">✕</button>' : '';
+        return '<div class="item">' +
+          '<div>' +
+            '<div class="item-title">' + escapeHtml(range) + '</div>' +
+            '<div class="item-meta">' + escapeHtml(meta) + '</div>' +
+          '</div>' +
+          delBtn +
+        '</div>';
+      }).join("") : '<div class="empty">還沒有生理期紀錄 🤍</div>';
+    }
+
+    function addRecord() {
+      if (!isYuyu) return;
+      var start = document.getElementById("startDateInp").value;
+      var end = document.getElementById("endDateInp").value;
+      var cycleLen = parseInt(document.getElementById("cycleLenInp").value, 10) || 28;
+      var note = document.getElementById("noteInp").value.trim();
+
+      if (!start) { showToast("請先選擇開始日期"); return; }
+      data.cycleLen = cycleLen;
+      data.records.unshift({
+        id: "p_" + Date.now(),
+        start: start,
+        end: end || "",
+        note: note,
+        by: myName
+      });
+      document.getElementById("endDateInp").value = "";
+      document.getElementById("noteInp").value = "";
+      saveData();
+      showToast("已儲存生理期紀錄");
+    }
+
+    function deleteRecord(id) {
+      if (!isYuyu) return;
+      data.records = (data.records || []).filter(function(r) { return r.id !== id; });
+      saveData();
+      showToast("已刪除紀錄");
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      dbSave(DATA_PATH, data);
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c) {
+          data.cycleLen = c.cycleLen || 28;
+          data.records = Array.isArray(c.records) ? c.records : [];
+          renderAll();
+        }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (d) {
+          data.cycleLen = d.cycleLen || 28;
+          data.records = Array.isArray(d.records) ? d.records : [];
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          renderAll();
+        }
+      });
+    }
+
+    renderAll();
+    loadData();
+  </script>
+</body>
+</html>
