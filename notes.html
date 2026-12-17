@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Whispers</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #b8b8be;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chip.active {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+    font-weight: 600;
+  }
+
+  .textarea {
+    width: 100%;
+    min-height: 78px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    outline: none;
+    resize: none;
+    margin-bottom: 10px;
+  }
+  .textarea::placeholder { color: #636369; }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .note-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px;
+    padding: 14px;
+    position: relative;
+  }
+  .note-card.mine {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.18);
+  }
+  .note-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .note-author-wrap { display: flex; align-items: center; gap: 7px; }
+  .note-author {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f5f5f7;
+    letter-spacing: 0.5px;
+  }
+  .note-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #c8c8ce;
+  }
+  .note-time { font-size: 10px; color: #7c7c82; }
+  .note-body {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #e8e8ea;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 10px;
+  }
+  .note-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .like-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #98989f;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .like-btn.liked {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+    font-weight: 600;
+  }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 12px;
+    padding: 4px 6px;
+    cursor: pointer;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 18px 0; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已留給對方</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="top-left">
+        <button type="button" class="back-btn" onclick="goPage('life.html')">‹</button>
+        <div>
+          <div class="brand-eyebrow">PRIVATE NOTES</div>
+          <div class="brand-title">悄悄話</div>
+        </div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 留下悄悄話 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">WRITE · 留一句話</span>
+        <span class="section-sub" id="toSub">給 維維</span>
+      </div>
+      <div class="chip-row" id="tagChips"></div>
+      <textarea id="noteInp" class="textarea" placeholder="想說什麼都可以留在這裡⋯"></textarea>
+      <button type="button" class="submit-btn" onclick="addNote()">留下悄悄話</button>
+    </div>
+
+    <!-- 悄悄話牆 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">WALL · 留言牆</span>
+        <span class="section-sub" id="noteCount">0 則</span>
+      </div>
+      <div class="list" id="noteList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item active" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var partnerName = (myName === "魚魚") ? "維維" : "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/notes";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+    document.getElementById("toSub").innerText = "給 " + partnerName;
+
+    var tags = ["想你", "日常", "謝謝", "抱抱", "許願"];
+    var currentTag = "想你";
+    var notes = [];
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    function setTag(t) {
+      currentTag = t;
+      renderTags();
+    }
+
+    function renderTags() {
+      document.getElementById("tagChips").innerHTML = tags.map(function(t) {
+        return '<button type="button" class="chip' + (t === currentTag ? ' active' : '') + '" onclick="setTag(\'' + t + '\')">' + t + '</button>';
+      }).join("");
+    }
+
+    function formatNow() {
+      var d = new Date();
+      return (d.getMonth() + 1) + "/" + d.getDate() + " " +
+        String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function renderNotes() {
+      document.getElementById("noteCount").innerText = notes.length + " 則";
+      document.getElementById("noteList").innerHTML = notes.length ? notes.map(function(n) {
+        var isMine = (n.by === myName);
+        var liked = n.likes && n.likes.indexOf(myName) !== -1;
+        var likeCount = n.likes ? n.likes.length : 0;
+        return '<div class="note-card' + (isMine ? ' mine' : '') + '">' +
+          '<div class="note-top">' +
+            '<div class="note-author-wrap">' +
+              '<span class="note-author">' + escapeHtml(n.by) + '</span>' +
+              '<span class="note-tag">' + escapeHtml(n.tag || "日常") + '</span>' +
+            '</div>' +
+            '<span class="note-time">' + escapeHtml(n.time || "") + '</span>' +
+          '</div>' +
+          '<div class="note-body">' + escapeHtml(n.text) + '</div>' +
+          '<div class="note-foot">' +
+            '<button type="button" class="like-btn' + (liked ? ' liked' : '') + '" onclick="toggleLike(\'' + n.id + '\')">' +
+              (liked ? '♥' : '♡') + ' <span>' + (likeCount || "收到") + '</span>' +
+            '</button>' +
+            (isMine ? '<button type="button" class="del-btn" onclick="deleteNote(\'' + n.id + '\')">刪除</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("") : '<div class="empty">還沒有悄悄話，寫下第一句吧 🤍</div>';
+    }
+
+    function addNote() {
+      var text = document.getElementById("noteInp").value.trim();
+      if (!text) { showToast("先寫點什麼再送出吧"); return; }
+      notes.unshift({
+        id: "n_" + Date.now(),
+        by: myName,
+        tag: currentTag,
+        text: text,
+        time: formatNow(),
+        likes: []
+      });
+      document.getElementById("noteInp").value = "";
+      saveData();
+      showToast("已留在悄悄話牆");
+    }
+
+    function toggleLike(id) {
+      notes = notes.map(function(n) {
+        if (n.id !== id) return n;
+        var likes = Array.isArray(n.likes) ? n.likes.slice() : [];
+        var idx = likes.indexOf(myName);
+        if (idx === -1) likes.push(myName);
+        else likes.splice(idx, 1);
+        return Object.assign({}, n, { likes: likes });
+      });
+      saveData();
+    }
+
+    function deleteNote(id) {
+      notes = notes.filter(function(n) { return n.id !== id; });
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(notes));
+      dbSave(DATA_PATH, notes);
+      renderNotes();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (Array.isArray(c)) { notes = c; renderNotes(); }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (Array.isArray(d)) {
+          notes = d;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(notes));
+          renderNotes();
+        }
+      });
+    }
+
+    renderTags();
+    renderNotes();
+    loadData();
+  </script>
+</body>
+</html>

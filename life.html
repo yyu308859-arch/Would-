@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Life</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* 在一起天數卡片 */
+  .days-card {
+    text-align: center;
+    padding: 20px 16px;
+  }
+  .days-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #8e8e93;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .days-num {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 40px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    line-height: 1.1;
+  }
+  .days-sub {
+    font-size: 11px;
+    color: #7c7c82;
+    letter-spacing: 1.2px;
+    margin-top: 6px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  /* 雙方此刻狀態 */
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .st-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .st-box.me { border-color: rgba(255,255,255,0.22); }
+  .st-who { font-size: 10.5px; color: #8e8e93; letter-spacing: 1px; margin-bottom: 4px; }
+  .st-val { font-size: 13.5px; font-weight: 600; color: #f5f5f7; letter-spacing: 0.5px; }
+  .st-time { font-size: 9.5px; color: #636369; margin-top: 3px; }
+
+  .mood-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #c8c8ce;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chip.active {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+    font-weight: 600;
+  }
+
+  /* 2 欄生活功能入口 */
+  .tile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .tile {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 20px;
+    padding: 16px 14px;
+    text-align: left;
+    color: #f2f2f5;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .tile:active { background: rgba(255,255,255,0.1); transform: scale(0.97); }
+  .tile-ico { font-size: 20px; margin-bottom: 8px; display: block; }
+  .tile-name { font-size: 13.5px; font-weight: 600; letter-spacing: 1px; margin-bottom: 3px; }
+  .tile-desc { font-size: 10.5px; color: #7c7c82; letter-spacing: 0.4px; }
+
+  /* 想去清單 */
+  .add-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 9px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .inp::placeholder { color: #636369; }
+  .add-btn {
+    background: #ececef;
+    color: #0d0d0f;
+    border: none;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .bucket-list { display: flex; flex-direction: column; gap: 7px; }
+  .b-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+  }
+  .b-item.done { opacity: 0.45; }
+  .b-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .b-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .b-item.done .b-check { background: #ececef; color: #0d0d0f; border-color: #ececef; }
+  .b-txt { font-size: 13px; color: #f0f0f3; letter-spacing: 0.3px; }
+  .b-item.done .b-txt { text-decoration: line-through; color: #98989f; }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 8px 0; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 5 格底部導覽列 */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已更新</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="brand-eyebrow">DAILY LIFE</div>
+        <div class="brand-title">我們的生活</div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 在一起天數 -->
+    <div class="card days-card">
+      <div class="days-label">TOGETHER FOR</div>
+      <div class="days-num" id="daysCount">0</div>
+      <div class="days-sub">DAYS · 2025.06.14 起</div>
+    </div>
+
+    <!-- 此刻狀態 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">NOW · 此刻狀態</span>
+        <span class="section-sub">點一下切換</span>
+      </div>
+      <div class="status-grid">
+        <div class="st-box" id="stBoxFish">
+          <div class="st-who">魚魚</div>
+          <div class="st-val" id="stFish">發呆中</div>
+          <div class="st-time" id="tmFish"></div>
+        </div>
+        <div class="st-box" id="stBoxWei">
+          <div class="st-who">維維</div>
+          <div class="st-val" id="stWei">發呆中</div>
+          <div class="st-time" id="tmWei"></div>
+        </div>
+      </div>
+      <div class="mood-chips" id="moodChips"></div>
+    </div>
+
+    <!-- 生活功能入口 -->
+    <div class="tile-grid">
+      <button type="button" class="tile" onclick="goPage('schedule.html')">
+        <span class="tile-ico">🗓️</span>
+        <div class="tile-name">班表課表</div>
+        <div class="tile-desc">各自的時間與空檔</div>
+      </button>
+      <button type="button" class="tile" onclick="goPage('period.html')">
+        <span class="tile-ico">🌑</span>
+        <div class="tile-name">生理週期</div>
+        <div class="tile-desc" id="periodDesc">魚魚紀錄 · 維維唯讀</div>
+      </button>
+      <button type="button" class="tile" onclick="goPage('notes.html')">
+        <span class="tile-ico">✉️</span>
+        <div class="tile-name">悄悄話</div>
+        <div class="tile-desc">留給彼此的小紙條</div>
+      </button>
+      <button type="button" class="tile" onclick="goPage('shop.html')">
+        <span class="tile-ico">✦</span>
+        <div class="tile-name">許願商店</div>
+        <div class="tile-desc">互出任務與願望</div>
+      </button>
+    </div>
+
+    <!-- 想一起去的清單 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">BUCKET LIST · 想去清單</span>
+        <span class="section-sub" id="bucketCount">0 / 0</span>
+      </div>
+      <div class="add-row">
+        <input type="text" id="bucketInp" class="inp" placeholder="想一起去的地方、想吃的店⋯">
+        <button type="button" class="add-btn" onclick="addBucket()">新增</button>
+      </div>
+      <div class="bucket-list" id="bucketList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item active"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/life_hub";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+    if (myName === "魚魚") document.getElementById("stBoxFish").classList.add("me");
+    else document.getElementById("stBoxWei").classList.add("me");
+
+    // 計算在一起天數（從 2025/06/14 起）
+    (function calcDays() {
+      var start = new Date("2025-06-14T00:00:00");
+      var now = new Date();
+      var diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+      document.getElementById("daysCount").innerText = diff > 0 ? diff : 1;
+    })();
+
+    var moods = ["上課中", "上班中", "剛下班", "想睡覺", "想抱抱", "吃飯中", "發呆中"];
+    var data = {
+      status: {
+        "魚魚": { text: "發呆中", time: "" },
+        "維維": { text: "發呆中", time: "" }
+      },
+      bucket: []
+    };
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    function renderAll() {
+      var st = data.status || {};
+      var fish = st["魚魚"] || { text: "發呆中", time: "" };
+      var wei = st["維維"] || { text: "發呆中", time: "" };
+      document.getElementById("stFish").innerText = fish.text;
+      document.getElementById("tmFish").innerText = fish.time ? ("更新於 " + fish.time) : "";
+      document.getElementById("stWei").innerText = wei.text;
+      document.getElementById("tmWei").innerText = wei.time ? ("更新於 " + wei.time) : "";
+
+      var myMood = (st[myName] && st[myName].text) || "";
+      document.getElementById("moodChips").innerHTML = moods.map(function(m) {
+        return '<button type="button" class="chip' + (myMood === m ? ' active' : '') + '" onclick="setMood(\'' + m + '\')">' + m + '</button>';
+      }).join("");
+
+      var list = data.bucket || [];
+      var doneCount = list.filter(function(x) { return x.done; }).length;
+      document.getElementById("bucketCount").innerText = doneCount + " / " + list.length;
+
+      document.getElementById("bucketList").innerHTML = list.length ? list.map(function(item, idx) {
+        return '<div class="b-item' + (item.done ? ' done' : '') + '" onclick="toggleBucket(' + idx + ')">' +
+          '<div class="b-left">' +
+            '<span class="b-check">' + (item.done ? '✓' : '') + '</span>' +
+            '<span class="b-txt">' + escapeHtml(item.text) + '</span>' +
+          '</div>' +
+          '<button type="button" class="del-btn" onclick="event.stopPropagation();deleteBucket(' + idx + ')">✕</button>' +
+        '</div>';
+      }).join("") : '<div class="empty">還沒有項目，先寫下一個想去的地方吧</div>';
+    }
+
+    function setMood(m) {
+      if (!data.status) data.status = {};
+      var now = new Date();
+      var ts = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      data.status[myName] = { text: m, time: ts };
+      saveData();
+      showToast("狀態已更新：" + m);
+    }
+
+    function addBucket() {
+      var inp = document.getElementById("bucketInp");
+      var txt = inp.value.trim();
+      if (!txt) return;
+      if (!data.bucket) data.bucket = [];
+      data.bucket.unshift({ text: txt, done: false, by: myName });
+      inp.value = "";
+      saveData();
+    }
+
+    function toggleBucket(idx) {
+      if (!data.bucket || !data.bucket[idx]) return;
+      data.bucket[idx].done = !data.bucket[idx].done;
+      saveData();
+    }
+
+    function deleteBucket(idx) {
+      if (!data.bucket) return;
+      data.bucket.splice(idx, 1);
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      dbSave(DATA_PATH, data);
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c) { data = Object.assign(data, c); renderAll(); }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (d) {
+          data = Object.assign(data, d);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          renderAll();
+        }
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>

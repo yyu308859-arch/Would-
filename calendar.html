@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Calendar</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* 月份切換列 */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-month {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    color: #f5f5f7;
+  }
+  .cal-nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e8e8ea;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wk-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 10px;
+    color: #7c7c82;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #d8d8de;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s ease;
+  }
+  .day-cell.empty { cursor: default; }
+  .day-cell.today {
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #f5f5f7;
+    font-weight: 600;
+  }
+  .day-cell.selected {
+    background: #ececef;
+    color: #0d0d0f;
+    font-weight: 700;
+    border-color: #ececef;
+  }
+  .dot-row {
+    display: flex;
+    gap: 2px;
+    position: absolute;
+    bottom: 5px;
+  }
+  .ev-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: #ececef;
+  }
+  .day-cell.selected .ev-dot { background: #0d0d0f; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tag-badge {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #d8d8de;
+    flex-shrink: 0;
+  }
+  .tag-badge.both { background: #ececef; color: #0d0d0f; border-color: #ececef; font-weight: 600; }
+  .tag-badge.anniv { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.4); }
+  .item-title { font-size: 13px; color: #f2f2f5; }
+  .item-meta { font-size: 10.5px; color: #8e8e93; margin-top: 2px; }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 10px 0; }
+
+  .tag-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .tag-btn {
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    color: #98989f;
+    font-family: inherit;
+    font-size: 11.5px;
+    padding: 7px 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .tag-btn.active {
+    background: rgba(255,255,255,0.16);
+    color: #f5f5f7;
+    border-color: rgba(255,255,255,0.3);
+    font-weight: 600;
+  }
+
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .inp::placeholder { color: #636369; }
+  .inp-time { width: 96px; flex: none; text-align: center; }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已儲存</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="brand-eyebrow">SHARED DATES</div>
+        <div class="brand-title">行事曆</div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 月曆 -->
+    <div class="card">
+      <div class="cal-head">
+        <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-month" id="calMonthTitle">2026 / 12</div>
+        <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="wk-row">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <!-- 當日行程 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title" id="selDateTitle">TODAY</span>
+        <span class="section-sub" id="selCount">0 項</span>
+      </div>
+      <div class="list" id="eventList"></div>
+    </div>
+
+    <!-- 新增行程 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">ADD · 新增行程</span>
+        <span class="section-sub" id="addDateSub"></span>
+      </div>
+      <div class="tag-row">
+        <button type="button" class="tag-btn active" id="tagBoth" onclick="setTag('共同')">共同</button>
+        <button type="button" class="tag-btn" id="tagAnniv" onclick="setTag('紀念')">紀念</button>
+        <button type="button" class="tag-btn" id="tagFish" onclick="setTag('魚魚')">魚魚</button>
+        <button type="button" class="tag-btn" id="tagWei" onclick="setTag('維維')">維維</button>
+      </div>
+      <div class="form-row">
+        <input type="text" id="timeInp" class="inp inp-time" placeholder="時間(選填)">
+        <input type="text" id="titleInp" class="inp" placeholder="例如：一起吃晚餐、約會">
+      </div>
+      <button type="button" class="submit-btn" onclick="addEvent()">新增到這一天</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item active" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/calendar";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+
+    var todayObj = new Date();
+    var viewYear = todayObj.getFullYear();
+    var viewMonth = todayObj.getMonth(); // 0-11
+    var selectedDate = formatDate(todayObj);
+    var currentTag = "共同";
+    var events = [];
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function formatDate(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    function setTag(tag) {
+      currentTag = tag;
+      document.getElementById("tagBoth").classList.toggle("active", tag === "共同");
+      document.getElementById("tagAnniv").classList.toggle("active", tag === "紀念");
+      document.getElementById("tagFish").classList.toggle("active", tag === "魚魚");
+      document.getElementById("tagWei").classList.toggle("active", tag === "維維");
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function selectDay(dateStr) {
+      selectedDate = dateStr;
+      renderAll();
+    }
+
+    function renderCalendar() {
+      document.getElementById("calMonthTitle").innerText = viewYear + " / " + String(viewMonth + 1).padStart(2, "0");
+      var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      var todayStr = formatDate(todayObj);
+
+      var evMap = {};
+      events.forEach(function(e) {
+        evMap[e.date] = (evMap[e.date] || 0) + 1;
+      });
+
+      var html = "";
+      for (var i = 0; i < firstDay; i++) {
+        html += '<div class="day-cell empty"></div>';
+      }
+      for (var d = 1; d <= daysInMonth; d++) {
+        var ds = viewYear + "-" + String(viewMonth + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        var cls = "day-cell";
+        if (ds === todayStr) cls += " today";
+        if (ds === selectedDate) cls += " selected";
+        var count = evMap[ds] || 0;
+        var dots = "";
+        if (count > 0) {
+          var showDots = Math.min(count, 3);
+          dots = '<div class="dot-row">' + '<span class="ev-dot"></span>'.repeat(showDots) + '</div>';
+        }
+        html += '<div class="' + cls + '" onclick="selectDay(\'' + ds + '\')">' + d + dots + '</div>';
+      }
+      document.getElementById("daysGrid").innerHTML = html;
+    }
+
+    function renderEvents() {
+      document.getElementById("selDateTitle").innerText = selectedDate;
+      document.getElementById("addDateSub").innerText = selectedDate;
+
+      var dayEvents = events.filter(function(e) { return e.date === selectedDate; });
+      dayEvents.sort(function(a, b) { return (a.time || "99:99").localeCompare(b.time || "99:99"); });
+
+      document.getElementById("selCount").innerText = dayEvents.length + " 項";
+      document.getElementById("eventList").innerHTML = dayEvents.length ? dayEvents.map(function(e) {
+        var badgeCls = e.tag === "共同" ? "both" : (e.tag === "紀念" ? "anniv" : "");
+        return '<div class="item">' +
+          '<div class="item-left">' +
+            '<span class="tag-badge ' + badgeCls + '">' + escapeHtml(e.tag || "共同") + '</span>' +
+            '<div>' +
+              '<div class="item-title">' + escapeHtml(e.title) + '</div>' +
+              '<div class="item-meta">' + escapeHtml(e.time || "全日") + ' · ' + escapeHtml(e.by || "") + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="del-btn" onclick="deleteEvent(\'' + e.id + '\')">✕</button>' +
+        '</div>';
+      }).join("") : '<div class="empty">這天還沒安排行程 ✨</div>';
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderEvents();
+    }
+
+    function addEvent() {
+      var title = document.getElementById("titleInp").value.trim();
+      var time = document.getElementById("timeInp").value.trim();
+      if (!title) { showToast("請輸入行程名稱"); return; }
+      events.push({
+        id: "ev_" + Date.now(),
+        date: selectedDate,
+        time: time || "",
+        tag: currentTag,
+        title: title,
+        by: myName
+      });
+      document.getElementById("titleInp").value = "";
+      document.getElementById("timeInp").value = "";
+      saveData();
+      showToast("已新增到 " + selectedDate);
+    }
+
+    function deleteEvent(id) {
+      events = events.filter(function(e) { return e.id !== id; });
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(events));
+      dbSave(DATA_PATH, events);
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (Array.isArray(c)) { events = c; renderAll(); }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (Array.isArray(d)) {
+          events = d;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(events));
+          renderAll();
+        }
+      });
+    }
+    renderAll();
+    loadData();
+  </script>
+</body>
+</html>

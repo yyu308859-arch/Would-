@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Private Space</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.09) 0%, rgba(11,11,12,0) 58%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.06) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* 細膩的暗房微光雜訊層 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  /* 緩慢呼吸的環境微光 */
+  .ambient-orb {
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    animation: breathe 7s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+    50% { opacity: 0.9; transform: translateX(-50%) scale(1.08); }
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    padding: 36px 26px 30px;
+    border-radius: 26px;
+    background: rgba(20, 20, 22, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    text-align: center;
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 頂部極簡徽章 */
+  .monogram {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #f2f2f4;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #7c7c82;
+    margin-bottom: 8px;
+  }
+  .title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: #f5f5f7;
+    margin: 0 0 6px;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: #8e8e93;
+    letter-spacing: 1.5px;
+    margin-bottom: 26px;
+  }
+
+  /* 雙人身分切換 */
+  .role-switch {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 22px;
+  }
+  .role-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #7e7e85;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 2px;
+    transition: all 0.28s ease;
+    cursor: pointer;
+  }
+  .role-btn.active {
+    background: #ececef;
+    color: #0e0e10;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 密碼圓點指示器 */
+  .pin-label {
+    font-size: 10.5px;
+    letter-spacing: 3px;
+    color: #7c7c82;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    height: 14px;
+    align-items: center;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    transition: all 0.22s ease;
+  }
+  .dot.filled {
+    background: #f5f5f7;
+    border-color: #f5f5f7;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+    transform: scale(1.1);
+  }
+  .dot.error {
+    border-color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.25);
+  }
+
+  /* 數字鍵盤 */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .key {
+    height: 54px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.03);
+    color: #ededf0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    font-size: 19px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .key:active {
+    background: rgba(255, 255, 255, 0.14);
+    transform: scale(0.95);
+  }
+  .key.ghost {
+    background: transparent;
+    border-color: transparent;
+    color: #7c7c82;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .key.ghost:active {
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8e8ea;
+  }
+
+  .msg {
+    min-height: 18px;
+    font-size: 11.5px;
+    letter-spacing: 1.2px;
+    color: #8e8e93;
+    margin-top: 2px;
+  }
+  .msg.err { color: #d9a0a0; }
+  .msg.ok { color: #f5f5f7; }
+
+  .shake { animation: shake 0.36s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  .footer-note {
+    margin-top: 16px;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: #55555b;
+  }
+</style>
+</head>
+<body>
+  <div class="ambient-orb"></div>
+
+  <div class="card" id="loginCard">
+    <div class="monogram">17</div>
+    <div class="eyebrow">PRIVATE ARCHIVE</div>
+    <h1 class="title">OUR SPACE</h1>
+    <div class="subtitle">只屬於我們兩人的暗房</div>
+
+    <div class="role-switch">
+      <button type="button" id="btnFish" class="role-btn active" onclick="pickRole('魚魚')">魚魚</button>
+      <button type="button" id="btnWei" class="role-btn" onclick="pickRole('維維')">維維</button>
+    </div>
+
+    <div class="pin-label">ENTER PASSCODE</div>
+    <div class="pin-dots" id="pinDots">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+
+    <div class="keypad">
+      <button type="button" class="key" onclick="press('1')">1</button>
+      <button type="button" class="key" onclick="press('2')">2</button>
+      <button type="button" class="key" onclick="press('3')">3</button>
+      <button type="button" class="key" onclick="press('4')">4</button>
+      <button type="button" class="key" onclick="press('5')">5</button>
+      <button type="button" class="key" onclick="press('6')">6</button>
+      <button type="button" class="key" onclick="press('7')">7</button>
+      <button type="button" class="key" onclick="press('8')">8</button>
+      <button type="button" class="key" onclick="press('9')">9</button>
+      <button type="button" class="key ghost" onclick="clearPin()">清空</button>
+      <button type="button" class="key" onclick="press('0')">0</button>
+      <button type="button" class="key ghost" onclick="backspace()">⌫</button>
+    </div>
+
+    <div class="msg" id="msgBox">請輸入四位數密碼</div>
+    <div class="footer-note">ROOM · LOVE1717</div>
+  </div>
+
+  <script>
+    var FIXED_ROOM = "love1717";
+    var PINS = { "魚魚": "1717", "維維": "0824" };
+    var currentRole = "魚魚";
+    var pin = "";
+
+    function pickRole(role) {
+      currentRole = role;
+      document.getElementById("btnFish").classList.toggle("active", role === "魚魚");
+      document.getElementById("btnWei").classList.toggle("active", role === "維維");
+      clearPin();
+      setMsg("請輸入 " + role + " 的四位數密碼", "");
+    }
+
+    function updateDots(isError) {
+      var dots = document.querySelectorAll("#pinDots .dot");
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle("filled", i < pin.length && !isError);
+        dots[i].classList.toggle("error", !!isError);
+      }
+    }
+
+    function setMsg(text, cls) {
+      var el = document.getElementById("msgBox");
+      el.innerText = text;
+      el.className = "msg" + (cls ? " " + cls : "");
+    }
+
+    function press(num) {
+      if (pin.length >= 4) return;
+      pin += num;
+      updateDots(false);
+      if (pin.length === 4) {
+        setTimeout(checkPin, 140);
+      }
+    }
+
+    function backspace() {
+      if (!pin.length) return;
+      pin = pin.slice(0, -1);
+      updateDots(false);
+      setMsg("請輸入四位數密碼", "");
+    }
+
+    function clearPin() {
+      pin = "";
+      updateDots(false);
+    }
+
+    function checkPin() {
+      if (pin === PINS[currentRole]) {
+        localStorage.setItem("couple_my_name", currentRole);
+        localStorage.setItem("couple_invite_code", FIXED_ROOM);
+        setMsg("歡迎回來，" + currentRole, "ok");
+        setTimeout(function() {
+          window.location.href = "main.html?name=" + encodeURIComponent(currentRole) + "&code=" + encodeURIComponent(FIXED_ROOM);
+        }, 420);
+      } else {
+        updateDots(true);
+        setMsg("密碼不正確，請再試一次", "err");
+        var card = document.getElementById("loginCard");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        setTimeout(function() {
+          clearPin();
+        }, 550);
+      }
+    }
+  </script>
+</body>
+</html>

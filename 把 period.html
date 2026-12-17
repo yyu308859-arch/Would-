@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Period Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .status-hero {
+    text-align: center;
+    padding: 20px 16px;
+  }
+  .status-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #8e8e93;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .status-main {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 28px;
+    letter-spacing: 1.5px;
+    color: #f5f5f7;
+    margin-bottom: 6px;
+  }
+  .status-sub {
+    font-size: 12px;
+    color: #98989f;
+    letter-spacing: 0.6px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #c8c8ce;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chip.active {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+    font-weight: 600;
+  }
+  .chip:disabled { cursor: default; opacity: 0.85; }
+
+  .note-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 13px;
+    color: #e8e8ea;
+    line-height: 1.5;
+    min-height: 44px;
+  }
+
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+    color-scheme: dark;
+  }
+  .inp-label { font-size: 11.5px; color: #8e8e93; width: 48px; flex-shrink: 0; }
+  .inp-num { width: 72px; flex: none; text-align: center; }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .rec-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .rec-date { font-size: 13px; color: #f2f2f5; letter-spacing: 0.4px; }
+  .rec-meta { font-size: 10.5px; color: #8e8e93; margin-top: 2px; }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 10px 0; }
+
+  .readonly-banner {
+    font-size: 11px;
+    color: #98989f;
+    text-align: center;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px dashed rgba(255,255,255,0.14);
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已儲存</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="top-left">
+        <button type="button" class="back-btn" onclick="goPage('life.html')">‹</button>
+        <div>
+          <div class="brand-eyebrow">CYCLE CARE</div>
+          <div class="brand-title">生理週期</div>
+        </div>
+      </div>
+      <div class="pill" id="rolePill">魚魚 · 可編輯</div>
+    </div>
+
+    <div id="readonlyBanner" class="readonly-banner" style="display:none;">
+      目前為唯讀模式 · 僅供維維查看並給予照顧 🤍
+    </div>
+
+    <!-- 週期狀態總覽 -->
+    <div class="card status-hero">
+      <div class="status-eyebrow">CURRENT STATUS</div>
+      <div class="status-main" id="heroMain">尚未紀錄</div>
+      <div class="status-sub" id="heroSub">新增第一筆經期紀錄後會自動推算週期</div>
+    </div>
+
+    <!-- 身體狀態與照顧小提醒 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">CONDITION · 今日狀態</span>
+        <span class="section-sub" id="condSub">點一下標記</span>
+      </div>
+      <div class="chip-row" id="symptomChips"></div>
+      <div id="noteReadOnly" class="note-box" style="display:none;">尚未填寫照顧小提醒</div>
+      <div id="noteEditWrap">
+        <div class="form-row">
+          <input type="text" id="noteInp" class="inp" placeholder="留給維維的小提醒：需要熱敷、溫水、抱抱⋯">
+        </div>
+        <button type="button" class="submit-btn" onclick="saveNote()">更新狀態與提醒</button>
+      </div>
+    </div>
+
+    <!-- 新增經期紀錄（僅魚魚可見） -->
+    <div class="card" id="editorCard">
+      <div class="section-head">
+        <span class="section-title">LOG · 新增經期紀錄</span>
+        <span class="section-sub">平均週期 <input type="number" id="cycleLenInp" class="inp inp-num" value="28" min="20" max="45" style="padding:4px 6px;width:50px;display:inline-block;margin:0 4px;" onchange="saveCycleLen()"> 天</span>
+      </div>
+      <div class="form-row">
+        <span class="inp-label">開始</span>
+        <input type="date" id="startInp" class="inp">
+      </div>
+      <div class="form-row">
+        <span class="inp-label">結束</span>
+        <input type="date" id="endInp" class="inp">
+      </div>
+      <button type="button" class="submit-btn" onclick="addRecord()">儲存這筆紀錄</button>
+    </div>
+
+    <!-- 歷史紀錄 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">HISTORY · 週期紀錄</span>
+        <span class="section-sub" id="recCount">0 筆</span>
+      </div>
+      <div class="list" id="recList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item active" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var inviteCode = FIXED_ROOM;
+    var isEditor = (myName === "魚魚");
+
+    var DATA_PATH = "rooms/" + inviteCode + "/period_tracker";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("rolePill").innerText = isEditor ? "魚魚 · 可編輯" : "維維 · 唯讀";
+    if (!isEditor) {
+      document.getElementById("readonlyBanner").style.display = "block";
+      document.getElementById("editorCard").style.display = "none";
+      document.getElementById("noteEditWrap").style.display = "none";
+      document.getElementById("noteReadOnly").style.display = "block";
+      document.getElementById("condSub").innerText = "魚魚目前狀態";
+    }
+
+    var symptomsList = ["正常", "微悶", "經痛", "腰痠", "頭痛", "想睡覺", "情緒低落", "需要抱抱"];
+    var data = {
+      cycleLen: 28,
+      symptoms: [],
+      note: "",
+      records: []
+    };
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1800);
+    }
+
+    function formatDate(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function renderAll() {
+      var cLen = parseInt(data.cycleLen, 10) || 28;
+      document.getElementById("cycleLenInp").value = cLen;
+
+      // 狀態總覽與預測
+      var recs = (data.records || []).slice().sort(function(a, b) {
+        return (b.start || "").localeCompare(a.start || "");
+      });
+
+      if (recs.length > 0 && recs[0].start) {
+        var lastStart = new Date(recs[0].start + "T00:00:00");
+        var lastEnd = recs[0].end ? new Date(recs[0].end + "T00:00:00") : null;
+        var today = new Date();
+        today.setHours(0,0,0,0);
+
+        var nextDate = new Date(lastStart.getTime() + cLen * 86400000);
+        var daysUntil = Math.ceil((nextDate - today) / 86400000);
+        var dayOfCycle = Math.floor((today - lastStart) / 86400000) + 1;
+
+        if (!lastEnd || today <= lastEnd) {
+          document.getElementById("heroMain").innerText = "經期第 " + Math.max(1, dayOfCycle) + " 天";
+          document.getElementById("heroSub").innerText = "預計下次：" + formatDate(nextDate) + "（多喝溫水、注意保暖）";
+        } else if (daysUntil > 0) {
+          document.getElementById("heroMain").innerText = "距離下次約 " + daysUntil + " 天";
+          document.getElementById("heroSub").innerText = "上次開始：" + recs[0].start + " · 週期第 " + dayOfCycle + " 天";
+        } else {
+          document.getElementById("heroMain").innerText = "已超過預計 " + Math.abs(daysUntil) + " 天";
+          document.getElementById("heroSub").innerText = "預計日期：" + formatDate(nextDate);
+        }
+      } else {
+        document.getElementById("heroMain").innerText = "尚未紀錄";
+        document.getElementById("heroSub").innerText = isEditor ? "在下方新增第一筆經期日期吧" : "魚魚還沒新增紀錄";
+      }
+
+      // 身體狀況標籤
+      var activeSyms = data.symptoms || [];
+      document.getElementById("symptomChips").innerHTML = symptomsList.map(function(s) {
+        var active = activeSyms.indexOf(s) !== -1;
+        if (!isEditor && !active) return "";
+        return '<button type="button" class="chip' + (active ? ' active' : '') + '"' +
+          (isEditor ? ' onclick="toggleSymptom(\'' + s + '\')"' : ' disabled') + '>' + s + '</button>';
+      }).join("") || '<span class="empty" style="padding:0;">目前沒有標記症狀</span>';
+
+      document.getElementById("noteInp").value = data.note || "";
+      document.getElementById("noteReadOnly").innerText = data.note || "目前沒有特別備註～";
+
+      // 歷史清單
+      document.getElementById("recCount").innerText = recs.length + " 筆";
+      document.getElementById("recList").innerHTML = recs.length ? recs.map(function(r, idx) {
+        var dur = "";
+        if (r.start && r.end) {
+          var ds = Math.floor((new Date(r.end + "T00:00:00") - new Date(r.start + "T00:00:00")) / 86400000) + 1;
+          dur = ds > 0 ? ("共 " + ds + " 天") : "";
+        } else {
+          dur = "進行中 / 未填結束";
+        }
+        return '<div class="rec-item">' +
+          '<div>' +
+            '<div class="rec-date">' + r.start + (r.end ? (' → ' + r.end) : '') + '</div>' +
+            '<div class="rec-meta">' + dur + '</div>' +
+          '</div>' +
+          (isEditor ? '<button type="button" class="del-btn" onclick="deleteRecord(\'' + r.id + '\')">✕</button>' : '') +
+        '</div>';
+      }).join("") : '<div class="empty">還沒有歷史紀錄</div>';
+    }
+
+    function toggleSymptom(s) {
+      if (!isEditor) return;
+      if (!data.symptoms) data.symptoms = [];
+      var idx = data.symptoms.indexOf(s);
+      if (idx === -1) data.symptoms.push(s);
+      else data.symptoms.splice(idx, 1);
+      saveData();
+    }
+
+    function saveNote() {
+      if (!isEditor) return;
+      data.note = document.getElementById("noteInp").value.trim();
+      saveData();
+      showToast("已更新狀態與照顧提醒");
+    }
+
+    function saveCycleLen() {
+      if (!isEditor) return;
+      var val = parseInt(document.getElementById("cycleLenInp").value, 10) || 28;
+      data.cycleLen = Math.min(45, Math.max(20, val));
+      saveData();
+    }
+
+    function addRecord() {
+      if (!isEditor) return;
+      var start = document.getElementById("startInp").value;
+      var end = document.getElementById("endInp").value;
+      if (!start) { showToast("請先選擇開始日期"); return; }
+      if (!data.records) data.records = [];
+      data.records.unshift({ id: "p_" + Date.now(), start: start, end: end || "" });
+      document.getElementById("startInp").value = "";
+      document.getElementById("endInp").value = "";
+      saveData();
+      showToast("已新增經期紀錄");
+    }
+
+    function deleteRecord(id) {
+      if (!isEditor) return;
+      data.records = (data.records || []).filter(function(r) { return r.id !== id; });
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      dbSave(DATA_PATH, data);
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c) { data = Object.assign(data, c); renderAll(); }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (d) {
+          data = Object.assign(data, d);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          renderAll();
+        }
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>

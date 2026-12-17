@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Budget</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  /* 分頁切換 */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: #8e8e93;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 9px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background: #ececef;
+    color: #0d0d0f;
+    font-weight: 600;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* 分享開關列 */
+  .share-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09);
+    margin-bottom: 12px;
+  }
+  .share-info-title { font-size: 12.5px; color: #f2f2f5; }
+  .share-info-sub { font-size: 10.5px; color: #8e8e93; margin-top: 2px; }
+  .switch-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #b8b8be;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .switch-btn.on {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+  }
+
+  /* 總額卡片 */
+  .hero {
+    text-align: center;
+    padding: 18px 14px;
+  }
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #8e8e93;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .hero-amount {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 32px;
+    letter-spacing: 1px;
+    color: #f5f5f7;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 11.5px;
+    color: #98989f;
+    letter-spacing: 0.4px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #b8b8be;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+    font-weight: 600;
+  }
+
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+    color-scheme: dark;
+  }
+  .inp::placeholder { color: #636369; }
+  .inp-amt { width: 108px; flex: none; }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .rec-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .rec-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cat-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #d8d8de;
+    flex-shrink: 0;
+  }
+  .cat-badge.elder {
+    background: #ececef;
+    color: #0d0d0f;
+    border-color: #ececef;
+    font-weight: 600;
+  }
+  .rec-title { font-size: 13px; color: #f2f2f5; }
+  .rec-meta { font-size: 10.5px; color: #8e8e93; margin-top: 2px; }
+  .rec-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .rec-amt { font-family: Georgia, serif; font-size: 14px; color: #f5f5f7; }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 14px 0; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已儲存</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="brand-eyebrow">EXPENSE LOG</div>
+        <div class="brand-title">記帳本</div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 分頁切換：個人 / 伴侶 / 共同長輩 -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabMine" onclick="switchTab('mine')">我的個人</button>
+      <button type="button" class="tab-btn" id="tabPartner" onclick="switchTab('partner')">伴侶帳本</button>
+      <button type="button" class="tab-btn" id="tabShared" onclick="switchTab('shared')">共同帳本</button>
+    </div>
+
+    <!-- 個人分享開關（只在「我的個人」顯示） -->
+    <div class="share-bar" id="shareBar">
+      <div>
+        <div class="share-info-title">分享個人帳本給 <span id="partnerNameTxt">維維</span></div>
+        <div class="share-info-sub" id="shareSubTxt">目前為私密，只有自己看得到</div>
+      </div>
+      <button type="button" class="switch-btn" id="shareToggleBtn" onclick="toggleShare()">未分享</button>
+    </div>
+
+    <!-- 金額總覽 -->
+    <div class="card hero">
+      <div class="hero-eyebrow" id="heroEyebrow">TOTAL</div>
+      <div class="hero-amount" id="heroAmount">$0</div>
+      <div class="hero-sub" id="heroSub">共 0 筆紀錄</div>
+    </div>
+
+    <!-- 新增紀錄（只在可編輯模式顯示） -->
+    <div class="card" id="editorCard">
+      <div class="section-head">
+        <span class="section-title" id="addTitle">ADD · 新增花費</span>
+        <span class="section-sub" id="addSub">個人</span>
+      </div>
+      <div class="chip-row" id="catChips"></div>
+      <div class="form-row">
+        <input type="text" id="titleInp" class="inp" placeholder="項目名稱（例如：午餐、伴手禮）">
+        <input type="number" id="amtInp" class="inp inp-amt" placeholder="金額 $" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <input type="date" id="dateInp" class="inp">
+      </div>
+      <button type="button" class="submit-btn" onclick="addEntry()">新增這筆花費</button>
+    </div>
+
+    <!-- 紀錄清單 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title" id="listTitle">RECORDS · 明細</span>
+        <span class="section-sub" id="listCount">0 筆</span>
+      </div>
+      <div class="list" id="recList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item active" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var partnerName = (myName === "魚魚") ? "維維" : "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/budget";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+    document.getElementById("partnerNameTxt").innerText = partnerName;
+    document.getElementById("tabPartner").innerText = partnerName + "帳本";
+
+    var todayStr = (function() {
+      var d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    })();
+    document.getElementById("dateInp").value = todayStr;
+
+    var currentTab = "mine"; // mine | partner | shared
+    var catPersonal = ["吃飯", "飲料", "交通", "購物", "美妝", "其他"];
+    var catShared = ["娛樂", "吃飯", "約會", "禮物", "交通", "其他"];
+    var currentCat = "吃飯";
+
+    var data = {
+      share: { "魚魚": false, "維維": false },
+      personal: { "魚魚": [], "維維": [] },
+      shared: []
+    };
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      currentCat = (tab === "shared") ? "娛樂" : "吃飯";
+      renderAll();
+    }
+
+    function toggleShare() {
+      if (!data.share) data.share = { "魚魚": false, "維維": false };
+      data.share[myName] = !data.share[myName];
+      saveData();
+      showToast(data.share[myName] ? "已開啟分享給" + partnerName : "已改為私密，僅自己可見");
+    }
+
+    function setCat(c) {
+      currentCat = c;
+      renderCats();
+    }
+
+    function renderCats() {
+      var list = (currentTab === "shared") ? catShared : catPersonal;
+      document.getElementById("catChips").innerHTML = list.map(function(c) {
+        return '<button type="button" class="chip' + (c === currentCat ? ' active' : '') + '" onclick="setCat(\'' + c + '\')">' + c + '</button>';
+      }).join("");
+    }
+
+    function renderAll() {
+      document.getElementById("tabMine").classList.toggle("active", currentTab === "mine");
+      document.getElementById("tabPartner").classList.toggle("active", currentTab === "partner");
+      document.getElementById("tabShared").classList.toggle("active", currentTab === "shared");
+
+      var myShared = !!(data.share && data.share[myName]);
+      var partnerShared = !!(data.share && data.share[partnerName]);
+
+      // 分享開關列
+      document.getElementById("shareBar").style.display = (currentTab === "mine") ? "flex" : "none";
+      var sBtn = document.getElementById("shareToggleBtn");
+      sBtn.classList.toggle("on", myShared);
+      sBtn.innerText = myShared ? "已分享" : "未分享";
+      document.getElementById("shareSubTxt").innerText = myShared
+        ? (partnerName + " 目前可以看到你的個人帳本（唯讀）")
+        : "目前為私密，只有自己看得到";
+
+      // 決定顯示哪一份清單與權限
+      var records = [];
+      var canEdit = true;
+      var isPartnerHidden = false;
+
+      if (currentTab === "mine") {
+        records = (data.personal && data.personal[myName]) ? data.personal[myName] : [];
+        document.getElementById("heroEyebrow").innerText = "MY PERSONAL TOTAL";
+        document.getElementById("addSub").innerText = "個人";
+        document.getElementById("listTitle").innerText = "MY RECORDS · 個人明細";
+      } else if (currentTab === "partner") {
+        canEdit = false;
+        if (!partnerShared) {
+          isPartnerHidden = true;
+          records = [];
+        } else {
+          records = (data.personal && data.personal[partnerName]) ? data.personal[partnerName] : [];
+        }
+        document.getElementById("heroEyebrow").innerText = partnerName + "'S PERSONAL TOTAL";
+        document.getElementById("listTitle").innerText = partnerName + " 的明細（唯讀）";
+      } else {
+        records = data.shared || [];
+        document.getElementById("heroEyebrow").innerText = "SHARED & ELDER TOTAL";
+        document.getElementById("addSub").innerText = "共同帳本";
+        document.getElementById("listTitle").innerText = "SHARED · 共同帳本明細";
+      }
+
+      document.getElementById("editorCard").style.display = canEdit ? "block" : "none";
+      if (canEdit) renderCats();
+
+      // 總金額計算
+      if (isPartnerHidden) {
+        document.getElementById("heroAmount").innerText = "—";
+        document.getElementById("heroSub").innerText = partnerName + " 尚未開啟分享";
+        document.getElementById("listCount").innerText = "私密中";
+        document.getElementById("recList").innerHTML = '<div class="empty">對方目前未開放個人帳本分享 🔒</div>';
+        return;
+      }
+
+      var total = 0;
+      var paidFish = 0, paidWei = 0;
+      records.forEach(function(r) {
+        var a = Number(r.amount) || 0;
+        total += a;
+        if (r.by === "魚魚") paidFish += a;
+        if (r.by === "維維") paidWei += a;
+      });
+
+      document.getElementById("heroAmount").innerText = "$" + total.toLocaleString();
+      if (currentTab === "shared") {
+        document.getElementById("heroSub").innerText = "魚魚 $" + paidFish.toLocaleString() + " · 維維 $" + paidWei.toLocaleString();
+      } else {
+        document.getElementById("heroSub").innerText = "共 " + records.length + " 筆紀錄";
+      }
+
+      var sorted = records.slice().sort(function(a, b) {
+        return (b.date || "").localeCompare(a.date || "") || (b.id || "").localeCompare(a.id || "");
+      });
+
+      document.getElementById("listCount").innerText = sorted.length + " 筆";
+      document.getElementById("recList").innerHTML = sorted.length ? sorted.map(function(r) {
+        var badgeCls = (r.cat === "帳本") ? " elder" : "";
+        return '<div class="rec-item">' +
+          '<div class="rec-left">' +
+            '<span class="cat-badge' + badgeCls + '">' + escapeHtml(r.cat || "其他") + '</span>' +
+            '<div>' +
+              '<div class="rec-title">' + escapeHtml(r.title) + '</div>' +
+              '<div class="rec-meta">' + escapeHtml(r.date || "") + (currentTab === "shared" ? (' · ' + escapeHtml(r.by || "") + '付') : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="rec-right">' +
+            '<span class="rec-amt">$' + (Number(r.amount) || 0).toLocaleString() + '</span>' +
+            (canEdit ? '<button type="button" class="del-btn" onclick="deleteEntry(\'' + r.id + '\')">✕</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("") : '<div class="empty">還沒有花費紀錄 ✨</div>';
+    }
+
+    function addEntry() {
+      var title = document.getElementById("titleInp").value.trim();
+      var amt = parseFloat(document.getElementById("amtInp").value);
+      var date = document.getElementById("dateInp").value || todayStr;
+      if (!title || isNaN(amt) || amt <= 0) {
+        showToast("請輸入項目名稱與正確金額");
+        return;
+      }
+      var item = {
+        id: "b_" + Date.now(),
+        cat: currentCat,
+        title: title,
+        amount: Math.round(amt),
+        date: date,
+        by: myName
+      };
+      if (currentTab === "shared") {
+        if (!data.shared) data.shared = [];
+        data.shared.unshift(item);
+      } else if (currentTab === "mine") {
+        if (!data.personal) data.personal = { "魚魚": [], "維維": [] };
+        if (!data.personal[myName]) data.personal[myName] = [];
+        data.personal[myName].unshift(item);
+      }
+      document.getElementById("titleInp").value = "";
+      document.getElementById("amtInp").value = "";
+      saveData();
+      showToast("已記帳 $" + Math.round(amt).toLocaleString());
+    }
+
+    function deleteEntry(id) {
+      if (currentTab === "shared") {
+        data.shared = (data.shared || []).filter(function(r) { return r.id !== id; });
+      } else if (currentTab === "mine") {
+        data.personal[myName] = (data.personal[myName] || []).filter(function(r) { return r.id !== id; });
+      }
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      dbSave(DATA_PATH, data);
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c) {
+          data.share = Object.assign({ "魚魚": false, "維維": false }, c.share || {});
+          data.personal = Object.assign({ "魚魚": [], "維維": [] }, c.personal || {});
+          data.shared = Array.isArray(c.shared) ? c.shared : [];
+          renderAll();
+        }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (d) {
+          data.share = Object.assign({ "魚魚": false, "維維": false }, d.share || {});
+          data.personal = Object.assign({ "魚魚": [], "維維": [] }, d.personal || {});
+          data.shared = Array.isArray(d.shared) ? d.shared : [];
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          renderAll();
+        }
+      });
+    }
+
+    renderAll();
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Tasks</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pet-badge {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e4e4ea;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 11.5px;
+    letter-spacing: 2.5px;
+    color: #98989f;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .task-list { display: flex; flex-direction: column; gap: 9px; }
+  .task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s ease;
+  }
+  .task-item.done {
+    opacity: 0.52;
+    background: rgba(255,255,255,0.015);
+  }
+  .task-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .task-ico {
+    font-size: 20px;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .task-info { min-width: 0; }
+  .task-name {
+    font-size: 13.5px;
+    color: #f2f2f5;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .task-item.done .task-name { text-decoration: line-through; color: #98989f; }
+  .task-reward {
+    font-size: 10.5px;
+    color: #8e8e93;
+    letter-spacing: 0.5px;
+  }
+
+  .claim-btn {
+    border: 1px solid rgba(255,255,255,0.18);
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .claim-btn:active { transform: scale(0.94); }
+  .claim-btn.done {
+    background: transparent;
+    border-color: rgba(255,255,255,0.1);
+    color: #6c6c72;
+    cursor: default;
+  }
+
+  .add-row { display: flex; gap: 8px; margin-top: 10px; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .inp::placeholder { color: #636369; }
+  .add-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #f5f5f7;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .add-btn:active { background: rgba(255,255,255,0.2); }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 18px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">獲得經驗值！</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="brand-eyebrow">PUPPY TRAINING</div>
+        <div class="brand-title">養成任務</div>
+      </div>
+      <div class="pet-badge" id="petBadge">LV.1 · 0 EXP</div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">DAILY TASKS · 每日養成</span>
+        <span class="section-sub" id="todayTxt">今日重置</span>
+      </div>
+      <div class="task-list" id="dailyList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">CUSTOM TASKS · 專屬任務</span>
+        <span class="section-sub">自由新增</span>
+      </div>
+      <div class="task-list" id="customList"></div>
+      <div class="add-row">
+        <input type="text" id="newTaskInp" class="inp" placeholder="新增一個給你們的小任務⋯">
+        <button type="button" class="add-btn" onclick="addCustomTask()">新增</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item active"><span class="nav-icon">🎯</span>任務</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var PET_PATH = "rooms/" + inviteCode + "/pet";
+    var TASK_PATH = "rooms/" + inviteCode + "/pet_tasks";
+    var CACHE_KEY = "cache_" + TASK_PATH;
+
+    var todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("todayTxt").innerText = todayStr.slice(5).replace("-", "/");
+
+    var defaultDaily = [
+      { id: "d1", ico: "🦴", title: "準備愛心早午餐", exp: 20, coin: 15 },
+      { id: "d2", ico: "🤍", title: "回主頁摸摸狗狗 3 次", exp: 15, coin: 10 },
+      { id: "d3", ico: "🎾", title: "陪狗狗丟球放電一下", exp: 25, coin: 20 },
+      { id: "d4", ico: "💧", title: "記得幫自己和狗狗補水", exp: 15, coin: 10 },
+      { id: "d5", ico: "🌙", title: "睡前跟對方說一聲晚安", exp: 30, coin: 25 }
+    ];
+
+    var state = { date: todayStr, doneDaily: {}, custom: [] };
+    var pet = { name: "小白", hunger: 80, happy: 85, exp: 0, coins: 0 };
+
+    function calcLevel(totalExp) {
+      var lv = 1;
+      var remain = totalExp || 0;
+      var need = lv * 100;
+      while (remain >= need && lv < 99) {
+        remain -= need;
+        lv++;
+        need = lv * 100;
+      }
+      return { lv: lv, cur: remain, need: need };
+    }
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1800);
+    }
+
+    function renderAll() {
+      var info = calcLevel(pet.exp || 0);
+      document.getElementById("petBadge").innerText = (pet.name || "小白") + " · LV." + info.lv + " (" + info.cur + "/" + info.need + ")";
+
+      var dHtml = "";
+      for (var i = 0; i < defaultDaily.length; i++) {
+        var t = defaultDaily[i];
+        var isDone = !!(state.doneDaily && state.doneDaily[t.id]);
+        dHtml += '<div class="task-item' + (isDone ? ' done' : '') + '">' +
+          '<div class="task-left">' +
+            '<div class="task-ico">' + t.ico + '</div>' +
+            '<div class="task-info">' +
+              '<div class="task-name">' + t.title + '</div>' +
+              '<div class="task-reward">+' + t.exp + ' EXP · +' + t.coin + ' 點數</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="claim-btn' + (isDone ? ' done' : '') + '" ' + (isDone ? 'disabled' : 'onclick="completeDaily(\'' + t.id + '\',' + t.exp + ',' + t.coin + ')"') + '>' + (isDone ? '已完成' : '領取') + '</button>' +
+        '</div>';
+      }
+      document.getElementById("dailyList").innerHTML = dHtml;
+
+      var cList = state.custom || [];
+      if (!cList.length) {
+        document.getElementById("customList").innerHTML = '<div style="font-size:12px;color:#6c6c72;text-align:center;padding:8px 0;">還沒有自訂任務，新增一個一起完成吧</div>';
+      } else {
+        var cHtml = "";
+        for (var j = 0; j < cList.length; j++) {
+          var ct = cList[j];
+          cHtml += '<div class="task-item' + (ct.done ? ' done' : '') + '">' +
+            '<div class="task-left">' +
+              '<div class="task-ico">✦</div>' +
+              '<div class="task-info">' +
+                '<div class="task-name">' + ct.title + '</div>' +
+                '<div class="task-reward">+' + (ct.exp || 20) + ' EXP · 由 ' + (ct.by || myName) + ' 建立</div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="claim-btn' + (ct.done ? ' done' : '') + '" ' + (ct.done ? 'disabled' : 'onclick="completeCustom(' + j + ')"') + '>' + (ct.done ? '已完成' : '完成') + '</button>' +
+          '</div>';
+        }
+        document.getElementById("customList").innerHTML = cHtml;
+      }
+    }
+
+    function completeDaily(id, exp, coin) {
+      if (!state.doneDaily) state.doneDaily = {};
+      if (state.doneDaily[id]) return;
+      state.doneDaily[id] = myName;
+
+      pet.exp = (pet.exp || 0) + exp;
+      pet.coins = (pet.coins || 0) + coin;
+      pet.happy = Math.min(100, (pet.happy || 80) + 5);
+
+      saveAll();
+      showToast("完成任務！+" + exp + " EXP");
+    }
+
+    function completeCustom(idx) {
+      var ct = state.custom[idx];
+      if (!ct || ct.done) return;
+      ct.done = true;
+      var exp = ct.exp || 20;
+      pet.exp = (pet.exp || 0) + exp;
+      pet.coins = (pet.coins || 0) + 15;
+      saveAll();
+      showToast("完成專屬任務！+" + exp + " EXP");
+    }
+
+    function addCustomTask() {
+      var inp = document.getElementById("newTaskInp");
+      var txt = inp.value.trim();
+      if (!txt) return;
+      if (!state.custom) state.custom = [];
+      state.custom.unshift({ title: txt, exp: 20, done: false, by: myName });
+      inp.value = "";
+      saveAll();
+      showToast("已新增專屬任務");
+    }
+
+    function saveAll() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+      dbSave(TASK_PATH, state);
+      dbSave(PET_PATH, pet);
+      renderAll();
+    }
+
+    function loadAll() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c && c.date === todayStr) state = c;
+      } catch(e) {}
+      renderAll();
+
+      dbGet(PET_PATH).then(function(p) {
+        if (p) { pet = Object.assign(pet, p); renderAll(); }
+      });
+      dbGet(TASK_PATH).then(function(t) {
+        if (t) {
+          if (t.date !== todayStr) {
+            state = { date: todayStr, doneDaily: {}, custom: t.custom || [] };
+            dbSave(TASK_PATH, state);
+          } else {
+            state = t;
+          }
+          localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+      });
+    }
+    loadAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Schedule</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  /* 切換人物 */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: #8e8e93;
+    font-family: inherit;
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+    padding: 9px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background: #ececef;
+    color: #0d0d0f;
+    font-weight: 600;
+  }
+
+  .readonly-banner {
+    font-size: 11px;
+    color: #98989f;
+    text-align: center;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px dashed rgba(255,255,255,0.14);
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  /* 一週總覽圖表（一～日一目了然） */
+  .legend {
+    display: flex;
+    gap: 10px;
+    font-size: 10px;
+    color: #8e8e93;
+    align-items: center;
+  }
+  .lg-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .lg-work { background: #ececef; }
+  .lg-class { border: 1px solid #a1a1a8; background: rgba(255,255,255,0.12); }
+  .lg-other { background: #5a5a60; }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .week-col {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 6px 3px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 112px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .week-col.active {
+    border-color: rgba(255,255,255,0.45);
+    background: rgba(255,255,255,0.07);
+  }
+  .wk-head {
+    font-size: 10.5px;
+    color: #8e8e93;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .week-col.active .wk-head { color: #f5f5f7; }
+  .wk-chip {
+    width: 100%;
+    border-radius: 5px;
+    padding: 3px 2px;
+    font-size: 8.5px;
+    line-height: 1.15;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wk-chip.work {
+    background: #ececef;
+    color: #0d0d0f;
+    font-weight: 600;
+  }
+  .wk-chip.class {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #e8e8ea;
+  }
+  .wk-chip.other {
+    background: #3a3a40;
+    color: #d8d8de;
+  }
+  .wk-empty {
+    font-size: 9px;
+    color: #48484e;
+    margin-top: 22px;
+  }
+
+  /* 星期詳細列表 */
+  .list { display: flex; flex-direction: column; gap: 9px; }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .type-badge {
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #d8d8de;
+    flex-shrink: 0;
+  }
+  .type-badge.work { background: #ececef; color: #0d0d0f; border-color: #ececef; font-weight: 600; }
+  .type-badge.class { background: rgba(255,255,255,0.1); color: #e8e8ea; }
+  .item-info { min-width: 0; }
+  .item-title { font-size: 13.5px; color: #f2f2f5; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .item-time { font-size: 11px; color: #8e8e93; letter-spacing: 0.6px; }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 12px 0; }
+
+  .type-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .type-btn {
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    color: #98989f;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 8px 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .type-btn.active {
+    background: rgba(255,255,255,0.16);
+    color: #f5f5f7;
+    border-color: rgba(255,255,255,0.3);
+    font-weight: 600;
+  }
+
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .inp::placeholder { color: #636369; }
+  .inp-time { width: 124px; flex: none; text-align: center; }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已儲存</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="top-left">
+        <button type="button" class="back-btn" onclick="goPage('life.html')">‹</button>
+        <div>
+          <div class="brand-eyebrow">TIMETABLE & SHIFTS</div>
+          <div class="brand-title">班表課表</div>
+        </div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 切換看誰的 -->
+    <div class="tabs">
+      <button type="button" class="tab-btn" id="tabFish" onclick="switchOwner('魚魚')">魚魚的行程</button>
+      <button type="button" class="tab-btn" id="tabWei" onclick="switchOwner('維維')">維維的行程</button>
+    </div>
+
+    <div id="readonlyBanner" class="readonly-banner" style="display:none;">
+      目前為唯讀模式 · 僅供查看對方行程 🤍
+    </div>
+
+    <!-- 一週總覽圖（一目了然） -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">WEEKLY MAP · 一週總覽</span>
+        <div class="legend">
+          <span><i class="lg-dot lg-class"></i>課</span>
+          <span><i class="lg-dot lg-work"></i>班</span>
+          <span><i class="lg-dot lg-other"></i>他</span>
+        </div>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+    </div>
+
+    <!-- 當日詳細行程 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title" id="listTitle">SCHEDULE</span>
+        <span class="section-sub" id="listCount">0 項</span>
+      </div>
+      <div class="list" id="scheduleList"></div>
+    </div>
+
+    <!-- 新增行程（僅本人可見） -->
+    <div class="card" id="editorCard">
+      <div class="section-head">
+        <span class="section-title" id="addTitle">ADD · 新增時段</span>
+        <span class="section-sub" id="addSub">週一</span>
+      </div>
+      <div class="type-row">
+        <button type="button" class="type-btn active" id="typeClass" onclick="setType('課表')">課表</button>
+        <button type="button" class="type-btn" id="typeWork" onclick="setType('班表')">班表</button>
+        <button type="button" class="type-btn" id="typeOther" onclick="setType('其他')">其他</button>
+      </div>
+      <div class="form-row">
+        <input type="text" id="timeInp" class="inp inp-time" placeholder="18:00-22:00">
+        <input type="text" id="titleInp" class="inp" placeholder="例如：晚班、國文課">
+      </div>
+      <button type="button" class="submit-btn" onclick="addEntry()">新增到這一天</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item active" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/schedules";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+
+    var days = ["一", "二", "三", "四", "五", "六", "日"];
+    var jsDay = new Date().getDay(); // 0=日, 1=一...
+    var currentDayIdx = jsDay === 0 ? 6 : jsDay - 1;
+    var currentOwner = myName;
+    var currentType = "課表";
+
+    var data = { "魚魚": [], "維維": [] };
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    // 把時間字串轉成分鐘數來排序（支援 8:00、08:00、18:30-22:00）
+    function parseTime(str) {
+      if (!str) return 9999;
+      var m = String(str).match(/(\d{1,2})\s*[:：]\s*(\d{2})/);
+      if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      var h = String(str).match(/(\d{1,2})/);
+      if (h) return parseInt(h[1], 10) * 60;
+      return 9999;
+    }
+
+    function sortByTime(a, b) {
+      return parseTime(a.time) - parseTime(b.time);
+    }
+
+    function switchOwner(name) {
+      currentOwner = name;
+      renderAll();
+    }
+
+    function switchDay(idx) {
+      currentDayIdx = idx;
+      renderAll();
+    }
+
+    function setType(type) {
+      currentType = type;
+      document.getElementById("typeClass").classList.toggle("active", type === "課表");
+      document.getElementById("typeWork").classList.toggle("active", type === "班表");
+      document.getElementById("typeOther").classList.toggle("active", type === "其他");
+    }
+
+    function renderAll() {
+      var canEdit = (currentOwner === myName);
+
+      document.getElementById("tabFish").classList.toggle("active", currentOwner === "魚魚");
+      document.getElementById("tabWei").classList.toggle("active", currentOwner === "維維");
+
+      // 唯讀控制：看對方的行程時只能看不能編輯
+      document.getElementById("readonlyBanner").style.display = canEdit ? "none" : "block";
+      document.getElementById("editorCard").style.display = canEdit ? "block" : "none";
+
+      var all = (data && data[currentOwner]) ? data[currentOwner] : [];
+
+      // 渲染一週總覽圖
+      document.getElementById("weekGrid").innerHTML = days.map(function(d, idx) {
+        var dayItems = all.filter(function(it) { return it.day === idx; });
+        dayItems.sort(sortByTime);
+        var chipsHtml = dayItems.length ? dayItems.map(function(it) {
+          var cls = it.type === "班表" ? "work" : (it.type === "課表" ? "class" : "other");
+          return '<div class="wk-chip ' + cls + '" title="' + escapeHtml(it.time + " " + it.title) + '">' + escapeHtml(it.title) + '</div>';
+        }).join("") : '<div class="wk-empty">空</div>';
+
+        return '<div class="week-col' + (idx === currentDayIdx ? ' active' : '') + '" onclick="switchDay(' + idx + ')">' +
+          '<div class="wk-head">' + d + '</div>' +
+          chipsHtml +
+        '</div>';
+      }).join("");
+
+      // 渲染當日詳細列表
+      var dayLabel = "星期" + days[currentDayIdx];
+      document.getElementById("listTitle").innerText = currentOwner + " · " + dayLabel;
+      document.getElementById("addTitle").innerText = "ADD · 新增到我的行程";
+      document.getElementById("addSub").innerText = dayLabel;
+
+      var todayItems = all.filter(function(item) { return item.day === currentDayIdx; });
+      todayItems.sort(sortByTime);
+
+      document.getElementById("listCount").innerText = todayItems.length + " 項";
+      document.getElementById("scheduleList").innerHTML = todayItems.length ? todayItems.map(function(it) {
+        var badgeCls = it.type === "班表" ? "work" : "class";
+        return '<div class="item">' +
+          '<div class="item-left">' +
+            '<span class="type-badge ' + badgeCls + '">' + escapeHtml(it.type || "其他") + '</span>' +
+            '<div class="item-info">' +
+              '<div class="item-title">' + escapeHtml(it.title) + '</div>' +
+              '<div class="item-time">' + escapeHtml(it.time || "未填時間") + '</div>' +
+            '</div>' +
+          '</div>' +
+          (canEdit ? '<button type="button" class="del-btn" onclick="deleteEntry(\'' + it.id + '\')">✕</button>' : '') +
+        '</div>';
+      }).join("") : '<div class="empty">' + dayLabel + ' 沒有安排，是自由空檔 ✨</div>';
+    }
+
+    function addEntry() {
+      if (currentOwner !== myName) return;
+      var time = document.getElementById("timeInp").value.trim();
+      var title = document.getElementById("titleInp").value.trim();
+      if (!title) { showToast("請先輸入名稱（例如：晚班、國文課）"); return; }
+      if (!data[myName]) data[myName] = [];
+      data[myName].push({
+        id: "s_" + Date.now(),
+        day: currentDayIdx,
+        type: currentType,
+        time: time || "全日",
+        title: title
+      });
+      document.getElementById("timeInp").value = "";
+      document.getElementById("titleInp").value = "";
+      saveData();
+      showToast("已新增到星期" + days[currentDayIdx]);
+    }
+
+    function deleteEntry(id) {
+      if (currentOwner !== myName) return;
+      if (!data[myName]) return;
+      data[myName] = data[myName].filter(function(it) { return it.id !== id; });
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      dbSave(DATA_PATH, data);
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c) { data = Object.assign({ "魚魚": [], "維維": [] }, c); renderAll(); }
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (d) {
+          data = Object.assign({ "魚魚": [], "維維": [] }, d);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          renderAll();
+        }
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>

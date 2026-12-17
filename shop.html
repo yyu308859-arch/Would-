@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NOIR — Shop</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    background-color: #0b0b0c;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, rgba(11,11,12,0) 55%),
+      radial-gradient(circle at 50% 100%, rgba(160,160,165,0.05) 0%, rgba(11,11,12,0) 50%);
+    color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap { max-width: 390px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 2px;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 3.5px;
+    color: #7c7c82;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", "PingFang TC", serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #f5f5f7;
+    margin-top: 2px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #f5f5f7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+  }
+
+  /* 雙人積分卡片 */
+  .pts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pts-card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .pts-card.is-me {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .pts-name {
+    font-size: 11.5px;
+    letter-spacing: 1px;
+    color: #a1a1a8;
+  }
+  .pts-val {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    color: #f5f5f7;
+  }
+  .pts-unit {
+    font-size: 10px;
+    color: #7c7c82;
+    margin-left: 3px;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: #8e8e93;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 9px 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #ececef;
+    color: #0d0d0f;
+    font-weight: 600;
+  }
+
+  .card {
+    background: rgba(22, 22, 24, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: #a1a1a8;
+    text-transform: uppercase;
+  }
+  .section-sub { font-size: 10.5px; color: #6c6c72; }
+
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .inp {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .inp::placeholder { color: #636369; }
+  .inp-pts { width: 88px; flex: none; text-align: center; }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #ececef;
+    color: #0d0d0f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .item-title { font-size: 13px; color: #f2f2f5; }
+  .item-meta { font-size: 10.5px; color: #8e8e93; margin-top: 2px; }
+  .act-mini {
+    background: #ececef;
+    color: #0d0d0f;
+    border: none;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #636369;
+    font-size: 13px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .empty { font-size: 12px; color: #6c6c72; text-align: center; padding: 12px 0; }
+
+  .toast {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #ececef;
+    color: #0d0d0f;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(14, 14, 16, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    color: #6c6c72;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #f5f5f7; font-weight: 600; }
+  .nav-icon {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 3px;
+    filter: grayscale(100%);
+    opacity: 0.65;
+  }
+  .nav-item.active .nav-icon { opacity: 1; filter: grayscale(0%); }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast">已更新</div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="brand-eyebrow">REWARDS & WISHES</div>
+        <div class="brand-title">專屬商店</div>
+      </div>
+      <div class="pill" id="myNamePill">魚魚</div>
+    </div>
+
+    <!-- 雙人積分總覽 -->
+    <div class="pts-grid">
+      <div class="pts-card" id="cardYuyu">
+        <span class="pts-name">魚魚</span>
+        <span class="pts-val"><span id="ptsYuyu">0</span><span class="pts-unit">pt</span></span>
+      </div>
+      <div class="pts-card" id="cardWei">
+        <span class="pts-name">維維</span>
+        <span class="pts-val"><span id="ptsWei">30</span><span class="pts-unit">pt</span></span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabShop" onclick="switchTab('shop')">商店</button>
+      <button type="button" class="tab-btn" id="tabTasks" onclick="switchTab('tasks')">任務</button>
+      <button type="button" class="tab-btn" id="tabWish" onclick="switchTab('wish')">願望清單</button>
+    </div>
+
+    <div id="viewShop">
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title" id="shopListTitle">給我的商品</span>
+          <span class="section-sub" id="shopListSub">可兌換</span>
+        </div>
+        <div class="list" id="shopForMeList"></div>
+      </div>
+
+      <!-- 我上架給伴侶的商品 -->
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title" id="shopByMeTitle">我上架給伴侶的商品</span>
+          <span class="section-sub" id="shopByMeCount">0 項</span>
+        </div>
+        <div class="list" id="shopByMeList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title" id="addShopTitle">上架給伴侶的商品</span>
+          <span class="section-sub">專屬</span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="shopTitleInp" class="inp" placeholder="例如：免費按摩券 15 分鐘">
+          <input type="number" id="shopPtsInp" class="inp inp-pts" placeholder="點數" inputmode="numeric">
+        </div>
+        <button type="button" class="submit-btn" onclick="addShopItem()">上架商品</button>
+      </div>
+    </div>
+
+    <div id="viewTasks" style="display:none;">
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">指派給我的任務</span>
+          <span class="section-sub">完成賺點數</span>
+        </div>
+        <div class="list" id="taskList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title" id="addTaskTitle">指派任務給伴侶</span>
+          <span class="section-sub">獎勵</span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="taskTitleInp" class="inp" placeholder="例如：主動說一句想你">
+          <input type="number" id="taskPtsInp" class="inp inp-pts" placeholder="點數" inputmode="numeric">
+        </div>
+        <button type="button" class="submit-btn" onclick="addTask()">發布任務</button>
+      </div>
+    </div>
+
+    <div id="viewWish" style="display:none;">
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">願望清單</span>
+          <span class="section-sub" id="wishCount">0 項</span>
+        </div>
+        <div class="list" id="wishList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">新增願望</span>
+          <span class="section-sub">共享</span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="wishInp" class="inp" placeholder="想一起去的地方或想要的禮物⋯">
+        </div>
+        <button type="button" class="submit-btn" onclick="addWish()">加入願望清單</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🐶</span>寵物</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item active" onclick="goPage('shop.html')"><span class="nav-icon">🎁</span>商店</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>記帳</div>
+    <div class="nav-item" onclick="goPage('life.html')"><span class="nav-icon">✦</span>生活</div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    var FIXED_ROOM = "love1717", params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "魚魚";
+    var partnerName = (myName === "魚魚") ? "維維" : "魚魚";
+    var inviteCode = FIXED_ROOM;
+
+    var DATA_PATH = "rooms/" + inviteCode + "/shop_v2";
+    var CACHE_KEY = "cache_" + DATA_PATH;
+
+    document.getElementById("myNamePill").innerText = myName;
+    document.getElementById("shopByMeTitle").innerText = "我上架給 " + partnerName + " 的商品";
+    document.getElementById("addShopTitle").innerText = "上架給 " + partnerName + " 的商品";
+    document.getElementById("addTaskTitle").innerText = "指派任務給 " + partnerName;
+    document.getElementById("cardYuyu").classList.toggle("is-me", myName === "魚魚");
+    document.getElementById("cardWei").classList.toggle("is-me", myName === "維維");
+
+    var currentTab = "shop";
+    var data = {
+      points: { "魚魚": 0, "維維": 30 },
+      weiSeeded: true,
+      items: [],
+      tasks: [],
+      wishes: []
+    };
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, 1700);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabShop").classList.toggle("active", tab === "shop");
+      document.getElementById("tabTasks").classList.toggle("active", tab === "tasks");
+      document.getElementById("tabWish").classList.toggle("active", tab === "wish");
+      document.getElementById("viewShop").style.display = (tab === "shop") ? "block" : "none";
+      document.getElementById("viewTasks").style.display = (tab === "tasks") ? "block" : "none";
+      document.getElementById("viewWish").style.display = (tab === "wish") ? "block" : "none";
+    }
+
+    function renderAll() {
+      var ptsYuyu = (data.points && typeof data.points["魚魚"] === "number") ? data.points["魚魚"] : 0;
+      var ptsWei = (data.points && typeof data.points["維維"] === "number") ? data.points["維維"] : 0;
+      document.getElementById("ptsYuyu").innerText = ptsYuyu;
+      document.getElementById("ptsWei").innerText = ptsWei;
+
+      var forMe = (data.items || []).filter(function(it) { return it.forUser === myName; });
+      document.getElementById("shopForMeList").innerHTML = forMe.length ? forMe.map(function(it) {
+        return '<div class="item">' +
+          '<div>' +
+            '<div class="item-title">' + escapeHtml(it.title) + '</div>' +
+            '<div class="item-meta">' + it.pts + ' pt · ' + escapeHtml(it.by || "") + '上架</div>' +
+          '</div>' +
+          '<button type="button" class="act-mini" onclick="redeemItem(\'' + it.id + '\')">兌換</button>' +
+        '</div>';
+      }).join("") : '<div class="empty">對方還沒上架商品給你 ✨</div>';
+
+      var byMe = (data.items || []).filter(function(it) { return it.forUser === partnerName || it.by === myName; });
+      document.getElementById("shopByMeCount").innerText = byMe.length + " 項";
+      document.getElementById("shopByMeList").innerHTML = byMe.length ? byMe.map(function(it) {
+        return '<div class="item">' +
+          '<div>' +
+            '<div class="item-title">' + escapeHtml(it.title) + '</div>' +
+            '<div class="item-meta">' + it.pts + ' pt · 給 ' + escapeHtml(it.forUser || partnerName) + '</div>' +
+          '</div>' +
+          '<button type="button" class="del-btn" onclick="deleteShopItem(\'' + it.id + '\')">✕</button>' +
+        '</div>';
+      }).join("") : '<div class="empty">還沒上架商品給' + partnerName + '</div>';
+
+      var myTasks = (data.tasks || []).filter(function(t) { return t.forUser === myName && !t.done; });
+      document.getElementById("taskList").innerHTML = myTasks.length ? myTasks.map(function(t) {
+        return '<div class="item">' +
+          '<div>' +
+            '<div class="item-title">' + escapeHtml(t.title) + '</div>' +
+            '<div class="item-meta">+' + t.pts + ' pt · ' + escapeHtml(t.by || "") + '指派</div>' +
+          '</div>' +
+          '<button type="button" class="act-mini" onclick="completeTask(\'' + t.id + '\')">完成</button>' +
+        '</div>';
+      }).join("") : '<div class="empty">目前沒有待辦任務 🤍</div>';
+
+      var wishes = data.wishes || [];
+      document.getElementById("wishCount").innerText = wishes.length + " 項";
+      document.getElementById("wishList").innerHTML = wishes.length ? wishes.map(function(w) {
+        return '<div class="item">' +
+          '<div>' +
+            '<div class="item-title">' + escapeHtml(w.text) + '</div>' +
+            '<div class="item-meta">' + escapeHtml(w.by || "") + '</div>' +
+          '</div>' +
+          '<button type="button" class="del-btn" onclick="deleteWish(\'' + w.id + '\')">✕</button>' +
+        '</div>';
+      }).join("") : '<div class="empty">寫下第一個願望吧 ✨</div>';
+    }
+
+    function addShopItem() {
+      var title = document.getElementById("shopTitleInp").value.trim();
+      var pts = parseInt(document.getElementById("shopPtsInp").value, 10) || 10;
+      if (!title) { showToast("請輸入商品名稱"); return; }
+      data.items.unshift({ id: "i_" + Date.now(), title: title, pts: pts, by: myName, forUser: partnerName });
+      document.getElementById("shopTitleInp").value = "";
+      document.getElementById("shopPtsInp").value = "";
+      saveData();
+      showToast("已上架給" + partnerName);
+    }
+
+    function deleteShopItem(id) {
+      data.items = (data.items || []).filter(function(x) { return x.id !== id; });
+      saveData();
+      showToast("已下架商品");
+    }
+
+    function redeemItem(id) {
+      var it = (data.items || []).find(function(x) { return x.id === id; });
+      if (!it) return;
+      var myPts = (data.points && data.points[myName]) ? data.points[myName] : 0;
+      if (myPts < it.pts) { showToast("點數還不夠唷"); return; }
+      data.points[myName] = myPts - it.pts;
+      data.items = data.items.filter(function(x) { return x.id !== id; });
+      saveData();
+      showToast("已兌換：" + it.title);
+    }
+
+    function addTask() {
+      var title = document.getElementById("taskTitleInp").value.trim();
+      var pts = parseInt(document.getElementById("taskPtsInp").value, 10) || 10;
+      if (!title) { showToast("請輸入任務名稱"); return; }
+      data.tasks.unshift({ id: "t_" + Date.now(), title: title, pts: pts, by: myName, forUser: partnerName, done: false });
+      document.getElementById("taskTitleInp").value = "";
+      document.getElementById("taskPtsInp").value = "";
+      saveData();
+      showToast("已指派任務給" + partnerName);
+    }
+
+    function completeTask(id) {
+      var t = (data.tasks || []).find(function(x) { return x.id === id; });
+      if (!t || t.done) return;
+      t.done = true;
+      data.points[myName] = ((data.points && data.points[myName]) || 0) + (t.pts || 0);
+      saveData();
+      showToast("完成任務 +" + t.pts + " pt");
+    }
+
+    function addWish() {
+      var text = document.getElementById("wishInp").value.trim();
+      if (!text) { showToast("請先輸入願望"); return; }
+      data.wishes.unshift({ id: "w_" + Date.now(), text: text, by: myName });
+      document.getElementById("wishInp").value = "";
+      saveData();
+      showToast("已加入願望清單");
+    }
+
+    function deleteWish(id) {
+      data.wishes = (data.wishes || []).filter(function(w) { return w.id !== id; });
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      dbSave(DATA_PATH, data);
+      renderAll();
+    }
+
+    function applyLoadedData(src, needPersist) {
+      data.points = Object.assign({ "魚魚": 0, "維維": 30 }, src.points || {});
+      data.items = Array.isArray(src.items) ? src.items : [];
+      data.tasks = Array.isArray(src.tasks) ? src.tasks : [];
+      data.wishes = Array.isArray(src.wishes) ? src.wishes : [];
+      data.weiSeeded = !!src.weiSeeded;
+
+      if (!data.weiSeeded) {
+        data.weiSeeded = true;
+        if (!data.points["維維"] || data.points["維維"] < 30) {
+          data.points["維維"] = 30;
+        }
+        if (needPersist) {
+          saveData();
+          return;
+        }
+      }
+      renderAll();
+    }
+
+    function loadData() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c) applyLoadedData(c, false);
+      } catch(e) {}
+      dbGet(DATA_PATH).then(function(d) {
+        if (d) {
+          applyLoadedData(d, true);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        } else {
+          saveData();
+        }
+      });
+    }
+
+    renderAll();
+    loadData();
+  </script>
+</body>
+</html>
